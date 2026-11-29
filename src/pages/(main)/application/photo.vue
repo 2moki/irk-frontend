@@ -1,7 +1,8 @@
+
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import api from '@/plugins/axios'; // Poprawny import domyślny
+import { axiosInstance } from '@/services/api/axiosInstance';
 import ApplicationHeader from '@/components/application/ApplicationHeader.vue';
 import Button from 'primevue/button';
 
@@ -16,6 +17,16 @@ const errorMessage = ref<string | null>(null);
 const ALLOWED_TYPES = ['image/jpeg', 'image/png'];
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 
+const clearPreviewUrl = () => {
+    if (previewUrl.value?.startsWith('blob:')) {
+        URL.revokeObjectURL(previewUrl.value);
+    }
+};
+
+onBeforeUnmount(() => {
+    clearPreviewUrl();
+});
+
 const triggerFileSelect = () => {
     fileInput.value?.click();
 };
@@ -28,13 +39,17 @@ const handleFileChange = (event: Event) => {
 
     if (!ALLOWED_TYPES.includes(file.type)) {
         errorMessage.value = 'Dozwolone formaty to JPG i PNG.';
+        target.value = '';
         return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
-        errorMessage.value = 'Zdjęcie jest za duże. Maksymalny rozmiar to 2MB.';
+        errorMessage.value = 'Zdjęcie jest za duże. Maksymalny rozmiar pliku to 2MB.';
+        target.value = '';
         return;
     }
+
+    clearPreviewUrl();
 
     errorMessage.value = null;
     selectedFile.value = file;
@@ -42,9 +57,15 @@ const handleFileChange = (event: Event) => {
 };
 
 const removePhoto = () => {
+    clearPreviewUrl();
+
     selectedFile.value = null;
     previewUrl.value = null;
-    if (fileInput.value) fileInput.value.value = '';
+    errorMessage.value = null;
+
+    if (fileInput.value) {
+        fileInput.value.value = '';
+    }
 };
 
 const submitPhoto = async () => {
@@ -57,16 +78,29 @@ const submitPhoto = async () => {
     errorMessage.value = null;
 
     const formData = new FormData();
-    formData.append('photo', selectedFile.value);
+    formData.append('document', selectedFile.value);
+    formData.append('type', 'photo');
 
     try {
-        // 🔥 POPRAWKA 1: Używamy instancji 'api' i skróconej ścieżki (bo /api jest już w baseURL)
-        // await api.post('/recruitment/photo', formData);
+        await axiosInstance.post('/api/v1/documents', formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
 
-        // 🔥 POPRAWKA 2: Przekierowanie do kolejnego kroku
-        router.push('/application/documents');
-    } catch (error: any) {
-        errorMessage.value = error.response?.data?.message || 'Błąd podczas przesyłania zdjęcia.';
+        await router.push('/application/documents');
+    } catch (error: unknown) {
+        const responseMessage = (
+            error as {
+                response?: {
+                    data?: {
+                        message?: string;
+                    };
+                };
+            }
+        ).response?.data?.message;
+
+        errorMessage.value = responseMessage || 'Błąd podczas przesyłania zdjęcia.';
     } finally {
         isUploading.value = false;
     }
@@ -76,16 +110,14 @@ const submitPhoto = async () => {
 <template>
     <div class="mx-auto w-full max-w-5xl text-slate-800 transition-colors duration-200 dark:text-slate-100">
         <ApplicationHeader
-            :current-step="3"
-            :steps="10"
+            :current-step="4"
+            :steps="6"
             title="Zdjęcie do legitymacji"
             subtitle="Fotografia kandydata"
         />
 
         <div class="mt-8 space-y-6">
-            <div
-                class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"
-            >
+            <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
                 <div class="flex items-start gap-4">
                     <div class="flex-shrink-0 rounded-xl bg-blue-50 p-3 text-blue-600">
                         <svg
@@ -111,46 +143,54 @@ const submitPhoto = async () => {
                     </div>
 
                     <div class="w-full flex-1">
-                        <h3 class="text-lg font-semibold text-slate-800">Fotografia kandydata</h3>
-                        <p class="mt-1 mb-6 text-sm text-gray-500">
+                        <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100">
+                            Fotografia kandydata
+                        </h3>
+
+                        <p class="mt-1 mb-6 text-sm text-gray-500 dark:text-slate-400">
                             Wgraj aktualne zdjęcie spełniające wymagania zdjęcia do dowodu osobistego lub paszportu
                             (format JPG lub PNG, maksymalny rozmiar pliku to 2MB).
                         </p>
 
                         <input
-                            type="file"
                             ref="fileInput"
+                            type="file"
                             class="hidden"
-                            accept="image/jpeg, image/png"
+                            accept="image/jpeg,image/png"
                             @change="handleFileChange"
                         />
 
                         <div class="mx-auto max-w-md">
                             <div
                                 v-if="!previewUrl"
+                                class="cursor-pointer rounded-xl border-2 border-dashed border-gray-300 bg-slate-50 p-8 text-center transition-all hover:border-blue-500 hover:bg-blue-50/30 dark:border-slate-600 dark:bg-slate-700"
                                 @click="triggerFileSelect"
-                                class="cursor-pointer rounded-xl border-2 border-dashed border-gray-300 bg-slate-50 p-8 text-center transition-all hover:border-blue-500 hover:bg-blue-50/30"
                             >
                                 <span class="mb-3 block text-4xl">📷</span>
                                 <span class="text-sm font-medium text-blue-600 hover:text-blue-700">
                                     Kliknij tutaj, aby wybrać plik z dysku
                                 </span>
-                                <span class="mt-1 block text-xs text-gray-400">JPG, PNG do 2MB</span>
+                                <span class="mt-1 block text-xs text-gray-400">
+                                    JPG, PNG do 2MB
+                                </span>
                             </div>
 
                             <div
                                 v-else
-                                class="flex flex-col items-center rounded-xl border border-gray-200 bg-slate-50 p-4"
+                                class="flex flex-col items-center rounded-xl border border-gray-200 bg-slate-50 p-4 dark:border-slate-600 dark:bg-slate-700"
                             >
-                                <div
-                                    class="h-52 w-40 overflow-hidden rounded-lg border border-gray-300 bg-white shadow-md"
-                                >
-                                    <img :src="previewUrl" alt="Podgląd" class="h-full w-full object-cover" />
+                                <div class="h-52 w-40 overflow-hidden rounded-lg border border-gray-300 bg-white shadow-md">
+                                    <img
+                                        :src="previewUrl"
+                                        alt="Podgląd zdjęcia legitymacyjnego"
+                                        class="h-full w-full object-cover"
+                                    />
                                 </div>
+
                                 <button
                                     type="button"
-                                    @click="removePhoto"
                                     class="mt-4 flex items-center gap-1 text-xs font-semibold text-red-500 hover:text-red-700"
+                                    @click="removePhoto"
                                 >
                                     ❌ Usuń i wybierz inne zdjęcie
                                 </button>
@@ -177,6 +217,7 @@ const submitPhoto = async () => {
                     :disabled="isUploading"
                     @click="router.push('/application/education')"
                 />
+
                 <Button
                     :label="isUploading ? 'Przesyłanie...' : $t('stepperPagination.next')"
                     icon="pi pi-arrow-right"
