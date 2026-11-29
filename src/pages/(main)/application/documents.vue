@@ -4,17 +4,49 @@ import { useRouter } from 'vue-router';
 import api from '@/plugins/axios';
 import ApplicationHeader from '@/components/application/ApplicationHeader.vue';
 import Button from 'primevue/button';
-import { DocumentType } from '@/types/documentType';
 
 const router = useRouter();
 
 const fileInput = ref<HTMLInputElement | null>(null);
-const uploadedFiles = ref<File[]>([]);
+
+type DocumentTypeValue =
+    | 'matura'
+    | 'matura_annex'
+    | 'identity_card'
+    | 'olympiad_certificate'
+    | 'passport'
+    | 'certificate'
+    | 'diploma'
+    | 'disability_certificate'
+    | 'other';
+
+interface DocumentTypeOption {
+    value: DocumentTypeValue;
+    label: string;
+}
+
+interface UploadedFile {
+    file: File;
+    type: DocumentTypeValue | '';
+}
+
+const DOCUMENT_TYPES: DocumentTypeOption[] = [
+    { value: 'matura', label: 'Świadectwo dojrzałości (matura)' },
+    { value: 'matura_annex', label: 'Aneks do matury' },
+    { value: 'identity_card', label: 'Dowód osobisty' },
+    { value: 'olympiad_certificate', label: 'Zaświadczenie o olimpiadzie' },
+    { value: 'passport', label: 'Paszport' },
+    { value: 'certificate', label: 'Zaświadczenie' },
+    { value: 'diploma', label: 'Dyplom' },
+    { value: 'disability_certificate', label: 'Orzeczenie o niepełnosprawności' },
+    { value: 'other', label: 'Inny dokument' },
+];
+
+const uploadedFiles = ref<UploadedFile[]>([]);
 const isUploading = ref(false);
 const errorMessage = ref<string | null>(null);
 
-// Dla dokumentów pozwalamy na PDF, JPG i PNG oraz zwiększamy limit do 5MB per plik
-const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+const ALLOWED_TYPES = ['image/jpeg', 'image/png'];
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const triggerFileSelect = () => {
@@ -29,28 +61,44 @@ const handleFileChange = (event: Event) => {
 
     errorMessage.value = null;
 
-    // Przetwarzanie wielu plików na raz
+    const newFiles: UploadedFile[] = [];
+
     for (let i = 0; i < files.length; i++) {
         const file = files[i];
 
         if (!ALLOWED_TYPES.includes(file.type)) {
-            errorMessage.value = `Plik "${file.name}" ma niepoprawny format. Akceptujemy tylko PDF, JPG, PNG.`;
+            errorMessage.value = `Plik "${file.name}" ma niepoprawny format. Akceptujemy tylko JPG, PNG.`;
+            target.value = '';
             return;
         }
 
         if (file.size > MAX_FILE_SIZE) {
             errorMessage.value = `Plik "${file.name}" przekracza maksymalny rozmiar 5MB.`;
+            target.value = '';
             return;
         }
 
-        // Unikanie duplikatów o tej samej nazwie
-        if (!uploadedFiles.value.some((f) => f.name === file.name)) {
-            uploadedFiles.value.push(file);
+        const alreadyAdded = uploadedFiles.value.some(
+            (item) => item.file.name === file.name,
+        );
+
+        const alreadyInSelection = newFiles.some(
+            (item) => item.file.name === file.name,
+        );
+
+        if (!alreadyAdded && !alreadyInSelection) {
+            newFiles.push({
+                file,
+                type: '',
+            });
         }
     }
 
-    // Reset natywnego inputa, aby można było wybrać ten sam plik ponownie w razie usunięcia
-    if (fileInput.value) fileInput.value.value = '';
+    uploadedFiles.value.push(...newFiles);
+
+    if (fileInput.value) {
+        fileInput.value.value = '';
+    }
 };
 
 const removeFile = (index: number) => {
@@ -59,9 +107,11 @@ const removeFile = (index: number) => {
 
 const formatSize = (bytes: number): string => {
     if (bytes === 0) return '0 Bytes';
+
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
+
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };
 
@@ -71,29 +121,31 @@ const submitDocuments = async () => {
         return;
     }
 
+    const missingType = uploadedFiles.value.some((item) => !item.type);
+
+    if (missingType) {
+        errorMessage.value = 'Wybierz typ dokumentu dla każdego dodanego pliku.';
+        return;
+    }
+
     isUploading.value = true;
     errorMessage.value = null;
 
     try {
-        //Endpoint odbiera jeden dokument i typ, iterujemy przez wszystkie i wysyłamy po kolei
-        const uploadPromises = uploadedFiles.value.map((file) => {
+        for (const uploaded of uploadedFiles.value) {
             const formData = new FormData();
-            //Formularz musi zawierać pole o nazwie 'document' zawierające JEDEN obrazek, oraz pole o nazwie 'type' zawierające typ dokumentu
-            //Aplikacja powinna prosić o dokumenty zgodnie ze SCRUM-101 i automatycznie dostosować typ 
-            formData.append('document', file);
-            formData.append('type', DocumentType.MATURA);
-            return api.post('v1/documents', formData);
-        });
 
-        // Czekamy, aż WSZYSTKE żądania zakończą się sukcesem
-        await Promise.all(uploadPromises);
-        // Endpoint dostosowany pod Twój backend dla skanów dokumentów
-        // await api.post('/recruitment/documents', formData);
+            formData.append('document', uploaded.file);
+            formData.append('type', uploaded.type);
 
-        // Po udanym uplodzie idziemy dalej
-        router.push('/application/language-selection');
+            await api.post('v1/documents', formData);
+        }
+
+        await router.push('/application/summary');
     } catch (error: any) {
-        errorMessage.value = error.response?.data?.message || 'Błąd podczas przesyłania dokumentów.';
+        errorMessage.value =
+            error.response?.data?.message ||
+            'Błąd podczas przesyłania dokumentów.';
     } finally {
         isUploading.value = false;
     }
@@ -102,7 +154,7 @@ const submitDocuments = async () => {
 
 <template>
     <div class="mx-auto w-full max-w-5xl text-slate-800 transition-colors duration-200 dark:text-slate-100">
-        <ApplicationHeader :current-step="4" :steps="10" title="Skany dokumentów" subtitle="Wymagane dokumenty" />
+        <ApplicationHeader :current-step="5" :steps="6" title="Skany dokumentów" subtitle="Wymagane dokumenty" />
 
         <div class="mt-8 space-y-6">
             <div
@@ -130,7 +182,7 @@ const submitDocuments = async () => {
                         <h3 class="text-lg font-semibold text-slate-800">Wymagane dokumenty</h3>
                         <p class="mt-1 mb-6 text-sm text-gray-500">
                             Proszę przesłać czytelne skany lub zdjęcia dokumentów potwierdzających wykształcenie (np.
-                            świadectwo dojrzałości). Akceptowane formaty: PDF, JPG, PNG. Maksymalny rozmiar jednego
+                            świadectwo dojrzałości). Akceptowane formaty:JPG, PNG. Maksymalny rozmiar jednego
                             pliku: 5MB.
                         </p>
 
@@ -156,46 +208,83 @@ const submitDocuments = async () => {
                             >
                         </div>
 
-                        <div v-if="uploadedFiles.length > 0" class="space-y-2">
+                       
+                        <div v-if="uploadedFiles.length > 0" class="space-y-3">
                             <h4 class="mb-2 text-xs font-bold tracking-wider text-gray-400 uppercase">
                                 Lista wybranych plików ({{ uploadedFiles.length }}):
                             </h4>
+
                             <div
-                                v-for="(file, index) in uploadedFiles"
-                                :key="file.name"
-                                class="flex items-center justify-between rounded-lg border border-gray-200 bg-slate-50 p-3 text-sm"
+                                v-for="(item, index) in uploadedFiles"
+                                :key="item.file.name"
+                                class="rounded-lg border border-gray-200 bg-slate-50 p-4 dark:border-slate-600 dark:bg-slate-700"
                             >
-                                <div class="flex items-center gap-3 truncate pr-4">
-                                    <span class="shrink-0 text-xl">{{
-                                        file.type === 'application/pdf' ? '📕' : '🖼️'
-                                    }}</span>
-                                    <div class="truncate">
-                                        <p class="truncate font-medium text-slate-700">{{ file.name }}</p>
-                                        <p class="text-xs text-gray-400">{{ formatSize(file.size) }}</p>
+                                <div class="flex items-center justify-between gap-3">
+                                    <div class="flex min-w-0 items-center gap-3">
+                                        <span class="shrink-0 text-xl">
+                                            {{ item.file.type === 'application/pdf' ? '📕' : '🖼️' }}
+                                        </span>
+
+                                        <div class="min-w-0">
+                                            <p class="truncate font-medium text-slate-700 dark:text-slate-100">
+                                                {{ item.file.name }}
+                                            </p>
+
+                                            <p class="text-xs text-gray-400">
+                                                {{ formatSize(item.file.size) }}
+                                            </p>
+                                        </div>
                                     </div>
+
+                                    <button
+                                        type="button"
+                                        @click="removeFile(index)"
+                                        class="shrink-0 rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-red-500 dark:hover:bg-slate-600"
+                                        title="Usuń plik"
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            class="h-5 w-5"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                        >
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="2"
+                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                            />
+                                        </svg>
+                                    </button>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    @click="removeFile(index)"
-                                    class="shrink-0 rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-red-500"
-                                    title="Usuń plik"
-                                >
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="h-5 w-5"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
+                                <div class="mt-4">
+                                    <label
+                                        :for="`document-type-${index}`"
+                                        class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-200"
                                     >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                                        />
-                                    </svg>
-                                </button>
+                                        Typ dokumentu:
+                                    </label>
+
+                                    <select
+                                        :id="`document-type-${index}`"
+                                        v-model="item.type"
+                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-slate-500 dark:bg-slate-800 dark:text-gray-100"
+                                    >
+                                        <option value="" disabled>
+                                            Wybierz typ dokumentu
+                                        </option>
+
+                                        <option
+                                            v-for="documentType in DOCUMENT_TYPES"
+                                            :key="documentType.value"
+                                            :value="documentType.value"
+                                        >
+                                            {{ documentType.label }}
+                                        </option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
 
@@ -224,7 +313,7 @@ const submitDocuments = async () => {
                     icon="pi pi-arrow-right"
                     iconPos="right"
                     class="rounded-lg px-10 py-3 text-lg font-bold shadow-lg"
-                    :disabled="uploadedFiles.length === 0 || isUploading"
+                    :disabled="uploadedFiles.length === 0 || isUploading || uploadedFiles.some(item => !item.type)"
                     @click="submitDocuments"
                 />
             </div>

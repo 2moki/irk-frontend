@@ -35,7 +35,7 @@ const loadRecruitments = loadingStore.withLoading(async () => {
     try {
         const response = await axiosInstance.get<PaginatedResponse<ApiRecruitment>>(`/api/v1/recruitments`, {
             params: {
-                include: 'major,cost,academicYear',
+                include: 'major,cost,academicYear,billingGroup',
                 'filter[status]': 'ongoing,suspended',
                 'filter[major_name]': debouncedSearch.value || undefined,
                 page: paginationParams.value.page,

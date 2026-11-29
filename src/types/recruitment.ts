@@ -1,3 +1,4 @@
+
 export interface Timestamp {
     human: string;
     string: string;
@@ -23,6 +24,12 @@ export interface AcademicYear {
     billing_type: string;
 }
 
+export interface BillingGroup {
+    id: number;
+    name: string;
+    price: string;
+}
+
 export interface Recruitment {
     id: number;
     start_date: Timestamp;
@@ -32,6 +39,7 @@ export interface Recruitment {
     major_id: number;
     academic_year_id: number;
     cost_id: number;
+    billing_group_id: number | null;
     status: string;
     created_at: Timestamp;
     updated_at: Timestamp;
@@ -80,6 +88,7 @@ export interface ApiRecruitment extends Recruitment {
     price?: string;
     major?: Major;
     academic_year?: AcademicYear;
+    billing_group?: BillingGroup | null;
 }
 
 export interface SelectedMajor {

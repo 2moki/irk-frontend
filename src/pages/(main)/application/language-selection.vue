@@ -29,19 +29,19 @@ const validateAndProceed = () => {
         detail: t('language_selection.proceeding'),
         life: 3000,
     });
-    router.push('/application/summary')
+    router.push('/application/education')
 };
 
 const goBack = () => {
-    router.push('/application/documents');
+    router.push('/application/study-programs');
 };
 </script>
 
 <template>
     <div class="mx-auto space-y-12">
         <ApplicationHeader
-            :current-step="5"
-            :steps="10"
+            :current-step="2"
+            :steps="6"
             :title="$t('language_selection.title')"
             :subtitle="$t('language_selection.subtitle')"
         />
