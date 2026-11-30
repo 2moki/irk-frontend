@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useToast } from 'primevue/usetoast';
+import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
 
 import AutoComplete from 'primevue/autocomplete';
 import InputText from 'primevue/inputtext';
@@ -24,14 +26,14 @@ interface MaturaSubject {
     grade: string;
 }
 
-const maturityOptions = ref([
-    { label: 'Wybierz rodzaj matury...', value: '' },
-    { label: 'Nowa matura (od 2005 r.)', value: 'new_matura' },
-    { label: 'Stara matura (do 1991 r.)', value: 'old_matura_pre_1991' },
-    { label: 'Stara matura (1992 - 2004 r.)', value: 'old_matura_post_1991' },
-    { label: 'Matura Międzynarodowa (IB)', value: 'international_baccalaureate' },
-    { label: 'Matura Europejska (EB)', value: 'european_baccalaureate' },
-    { label: 'Świadectwo uzyskane za granicą', value: 'foreign' },
+const maturityOptions = computed(() => [
+    { label: t('education.maturityOptions.placeholder'), value: '' },
+    { label: t('education.maturityOptions.newMatura'), value: 'new_matura' },
+    { label: t('education.maturityOptions.oldMaturaPre1991'), value: 'old_matura_pre_1991' },
+    { label: t('education.maturityOptions.oldMaturaPost1991'), value: 'old_matura_post_1991' },
+    { label: t('education.maturityOptions.internationalBaccalaureate'), value: 'international_baccalaureate' },
+    { label: t('education.maturityOptions.europeanBaccalaureate'), value: 'european_baccalaureate' },
+    { label: t('education.maturityOptions.foreign'), value: 'foreign' },
 ]);
 
 const formData = reactive({
@@ -218,8 +220,8 @@ const searchSchool = (event: { query: string }) => {
 
             toast.add({
                 severity: 'error',
-                summary: 'Błąd wyszukiwania',
-                detail: 'Nie udało się pobrać szkół z API.',
+                summary: t('education.notifications.searchErrorTitle'),
+                detail: t('education.notifications.schoolsFetchError'),
                 life: 3000,
             });
         } finally {
@@ -324,8 +326,8 @@ const handleSubmit = async () => {
     if (!validateForm()) {
         toast.add({
             severity: 'warn',
-            summary: 'Błędy formularza',
-            detail: 'Popraw podświetlone pola.',
+            summary: t('education.notifications.formErrorsTitle'),
+            detail: t('education.notifications.correctHighlightedFields'),
             life: 3000,
         });
 
@@ -353,8 +355,8 @@ const handleSubmit = async () => {
 
         toast.add({
             severity: 'success',
-            summary: 'Zapisano',
-            detail: 'Dane edukacyjne zostały zapamiętane.',
+            summary: t('education.notifications.successTitle'),
+            detail: t('education.notifications.proceeding'),
             life: 3000,
         });
 
@@ -374,8 +376,8 @@ const handleBack = () => {
         <ApplicationHeader
             :current-step="3"
             :steps="6"
-            :title="$t('application.education.title', 'Wykształcenie')"
-            :subtitle="$t('application.education.subtitle', 'Wybór Dokumentu i Szkoły')"
+            :title="$t('education.title')"
+            :subtitle="$t('education.subtitle')"
         />
 
         <form @submit.prevent="handleSubmit" class="mt-8 space-y-6">
@@ -386,13 +388,15 @@ const handleBack = () => {
                     <div class="rounded-xl bg-blue-100 p-2.5 text-blue-700 dark:bg-blue-900/50 dark:text-blue-400">
                         <i class="pi pi-graduation-cap text-xl"></i>
                     </div>
-                    <h2 class="text-lg font-bold text-[#1e293b] dark:text-white">Szkoła Ponadpodstawowa</h2>
+                    <h2 class="text-lg font-bold text-[#1e293b] dark:text-white">
+                        {{ $t('education.schoolSectionTitle') }}
+                    </h2>
                 </div>
 
                 <div class="flex flex-col gap-2">
-                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300"
-                        >Wyszukaj szkołę średnią</label
-                    >
+                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                        {{ $t('education.searchSchool') }}
+                    </label>
 
                     <div v-if="!formData.hasCustomSchool" class="w-full">
                         <AutoComplete
@@ -400,7 +404,7 @@ const handleBack = () => {
                             :suggestions="filteredSchools"
                             optionLabel="label"
                             dataKey="id"
-                            placeholder="Wpisz nazwę szkoły lub miasto..."
+                            :placeholder="$t('education.schoolPlaceholder')"
                             @complete="searchSchool"
                             @change="errors.school_id = ''"
                             :loading="isSearchingSchools"
@@ -418,7 +422,7 @@ const handleBack = () => {
                         <InputText
                             v-model="formData.school_custom_name"
                             @input="errors.school_custom_name = ''"
-                            placeholder="Wpisz pełną nazwę swojej szkoły"
+                            :placeholder="$t('education.customSchoolPlaceholder')"
                             class="w-full"
                             :class="{ 'p-invalid': errors.school_custom_name }"
                         />
@@ -440,7 +444,7 @@ const handleBack = () => {
                             for="hasCustomSchool"
                             class="cursor-pointer text-xs font-medium text-gray-600 select-none dark:text-gray-400"
                         >
-                            Mojej szkoły nie ma na liście
+                            {{ $t('education.schoolNotListed') }}
                         </label>
                     </div>
                 </div>
@@ -453,20 +457,20 @@ const handleBack = () => {
                     <div class="rounded-xl bg-blue-100 p-2.5 text-blue-700 dark:bg-blue-900/50 dark:text-blue-400">
                         <i class="pi pi-file text-xl"></i>
                     </div>
-                    <h2 class="text-lg font-bold text-[#1e293b] dark:text-white">Typ Dokumentu</h2>
+                    <h2 class="text-lg font-bold text-[#1e293b] dark:text-white">{{ $t('education.documentTypeSectionTitle') }}</h2>
                 </div>
 
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                     <div class="flex flex-col gap-2">
                         <label class="text-sm font-semibold text-gray-700 dark:text-gray-300"
-                            >Rodzaj świadectwa maturalnego</label
+                            >{{ $t('education.maturityTypeLabel') }}</label
                         >
                         <Dropdown
                             v-model="formData.maturityType"
                             :options="maturityOptions"
                             optionLabel="label"
                             optionValue="value"
-                            placeholder="Wybierz typ matury..."
+                            :placeholder="$t('education.maturityPlaceholder')"
                             @change="handleMaturityChange"
                             class="w-full"
                             :class="{ 'p-invalid': errors.maturityType }"
@@ -478,7 +482,7 @@ const handleBack = () => {
 
                     <div class="flex flex-col gap-2">
                         <label class="text-sm font-semibold text-gray-700 dark:text-gray-300"
-                            >Kraj wydania dokumentu</label
+                            >{{ $t('education.countryLabel') }}</label
                         >
                         <div class="w-full">
                             <AutoComplete
@@ -487,7 +491,7 @@ const handleBack = () => {
                                 :suggestions="filteredCountries"
                                 optionLabel="name_pl"
                                 dataKey="id"
-                                placeholder="Wpisz lub wybierz kraj, np. Niemcy"
+                                :placeholder="$t('education.countryPlaceholder')"
                                 @complete="searchCountry"
                                 @change="errors.country_id = ''"
                                 dropdown
@@ -496,7 +500,7 @@ const handleBack = () => {
                             />
                             <InputText
                                 v-else
-                                value="Polska"
+                                :value="$t('education.poland')"
                                 disabled
                                 class="w-full cursor-not-allowed bg-gray-100 text-gray-500 opacity-70 dark:bg-slate-700 dark:text-gray-400"
                             />
@@ -517,16 +521,16 @@ const handleBack = () => {
                     <div class="rounded-xl bg-blue-100 p-2.5 text-blue-700 dark:bg-blue-900/50 dark:text-blue-400">
                         <i class="pi pi-id-card text-xl"></i>
                     </div>
-                    <h2 class="text-lg font-bold text-[#1e293b] dark:text-white">Szczegóły Świadectwa</h2>
+                    <h2 class="text-lg font-bold text-[#1e293b] dark:text-white">{{ $t('education.certificateDetailsTitle') }}</h2>
                 </div>
 
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
                     <div class="flex flex-col gap-2">
-                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Numer Dokumentu</label>
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ $t('education.documentNumber') }}</label>
                         <InputText
                             v-model="formData.docNumber"
                             @input="errors.docNumber = ''"
-                            placeholder="np. ABC 123456"
+                            :placeholder="$t('education.documentNumberPlaceholder')"
                             class="w-full"
                             :class="{ 'p-invalid': errors.docNumber }"
                         />
@@ -536,11 +540,11 @@ const handleBack = () => {
                     </div>
 
                     <div class="flex flex-col gap-2">
-                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Rok Wydania</label>
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ $t('education.issueYear') }}</label>
                         <InputText
                             v-model="formData.docYear"
                             @input="handleYearInput"
-                            placeholder="2026"
+                            :placeholder="$t('education.issueYearPlaceholder')"
                             class="w-full"
                             maxlength="4"
                             :class="{ 'p-invalid': errors.docYear }"
@@ -551,11 +555,11 @@ const handleBack = () => {
                     </div>
 
                     <div class="flex flex-col gap-2">
-                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Organ Wydający</label>
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ $t('education.issuingAuthority') }}</label>
                         <InputText
                             v-model="formData.docIssuer"
                             @input="errors.docIssuer = ''"
-                            placeholder="np. OKE w Poznaniu"
+                            :placeholder="$t('education.issuingAuthorityPlaceholder')"
                             class="w-full"
                             :class="{ 'p-invalid': errors.docIssuer }"
                         />
@@ -570,8 +574,7 @@ const handleBack = () => {
                 >
                     <i class="pi pi-info-circle mt-0.5 text-slate-600 dark:text-slate-400"></i>
                     <p class="text-xs leading-relaxed text-gray-600 dark:text-gray-400">
-                        Prosimy o dokładne wprowadzenie danych zgodnie z oryginałem świadectwa. Błędne dane mogą
-                        skutkować odrzuceniem wniosku na etapie weryfikacji dokumentów papierowych.
+                        {{ $t('education.documentInfo') }}
                     </p>
                 </div>
             </div>
@@ -587,10 +590,10 @@ const handleBack = () => {
 
                     <div>
                         <h2 class="text-lg font-bold text-[#1e293b] dark:text-white">
-                            Przedmioty i oceny z matury
+                            {{ $t('education.oldMaturaSubjectsTitle') }}
                         </h2>
                         <p class="text-sm text-gray-500 dark:text-gray-400">
-                            Wpisz przedmioty oraz oceny uzyskane na egzaminie maturalnym.
+                            {{ $t('education.oldMaturaSubjectsDescription') }}
                         </p>
                     </div>
                 </div>
@@ -602,30 +605,31 @@ const handleBack = () => {
                 >
                     <div class="flex flex-col gap-2">
                         <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                            Przedmiot
+                            {{ $t('education.subject') }}
                         </label>
 
                         <InputText
                             v-model="item.subject"
-                            placeholder="np. Język polski"
+                            :placeholder="$t('education.subjectPlaceholder')"
                             class="w-full"
                         />
                     </div>
 
                     <div class="flex flex-col gap-2">
                         <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                            Ocena
+                            {{ $t('education.grade') }}
                         </label>
 
                         <InputText
                             v-model="item.grade"
-                            placeholder="np. 4"
+                            :placeholder="$t('education.gradePlaceholder')"
                             class="w-full"
                         />
                     </div>
 
                     <Button
                         type="button"
+                        :aria-label="$t('education.removeSubject')"
                         icon="pi pi-trash"
                         severity="danger"
                         outlined
@@ -643,7 +647,7 @@ const handleBack = () => {
 
                 <Button
                     type="button"
-                    label="Dodaj przedmiot"
+                    :label="$t('education.addSubject')"
                     icon="pi pi-plus"
                     severity="secondary"
                     outlined

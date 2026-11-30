@@ -7,6 +7,7 @@ import { useMajorStore } from '@/stores/major';
 import { useApplicationLanguagesStore } from '@/stores/applicationLanguages';
 import { useApplicationStore } from '@/stores/application';
 import { axiosInstance } from '@/services/api/axiosInstance';
+import { useI18n } from 'vue-i18n';
 
 interface ApiDocument {
     id: string | number;
@@ -28,6 +29,7 @@ interface SummaryDocument {
 }
 
 const router = useRouter();
+const { t } = useI18n();
 
 const authStore = useAuthStore();
 const majorStore = useMajorStore();
@@ -267,42 +269,42 @@ onMounted(async () => {
     <div class="mx-auto w-full max-w-5xl px-4 py-8 text-gray-900 dark:text-gray-100">
         <ApplicationHeader
             :current-step="6"
-            :steps="10"
-            title="Podsumowanie aplikacji"
-            subtitle="Sprawdź poprawność danych przed dalszym etapem rekrutacji."
+            :steps="6"
+            :title="$t('summary.title')"
+            :subtitle="$t('summary.subtitle')"
         />
 
         <div class="mt-8 space-y-6">
             <!-- Dane kandydata -->
             <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <h2 class="mb-5 text-xl font-semibold text-gray-900 dark:text-white">
-                    Dane kandydata
+                    {{ $t('summary.candidate.title') }}
                 </h2>
 
                 <div v-if="candidate" class="grid gap-5 sm:grid-cols-2">
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Imię</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ $t('summary.candidate.firstName') }}</p>
                         <p class="mt-1 font-medium text-gray-900 dark:text-gray-100">
                             {{ candidate.first_name }}
                         </p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Drugie imię</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ $t('summary.candidate.middleName') }}</p>
                         <p class="mt-1 font-medium text-gray-900 dark:text-gray-100">
                             {{ candidate.middle_name || '—' }}
                         </p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Nazwisko</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ $t('summary.candidate.lastName') }}</p>
                         <p class="mt-1 font-medium text-gray-900 dark:text-gray-100">
                             {{ candidate.last_name }}
                         </p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">E-mail</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ $t('summary.candidate.email') }}</p>
                         <p class="mt-1 break-words font-medium text-gray-900 dark:text-gray-100">
                             {{ candidate.email }}
                         </p>
@@ -310,14 +312,14 @@ onMounted(async () => {
                 </div>
 
                 <p v-else class="text-gray-500 dark:text-gray-400">
-                    Nie udało się pobrać danych kandydata.
+                    {{ $t('summary.candidate.fetchError') }}
                 </p>
             </section>
 
             <!-- Kierunki -->
             <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <h2 class="mb-5 text-xl font-semibold text-gray-900 dark:text-white">
-                    Wybrane kierunki studiów
+                    {{ $t('summary.majors.title') }}
                 </h2>
 
                 <div v-if="selectedMajors.length" class="space-y-4">
@@ -330,7 +332,7 @@ onMounted(async () => {
                             <div>
                                 <p class="font-semibold text-gray-900 dark:text-white">
                                     {{ selected.priority }}.
-                                    {{ selected.recruitment.major?.name ?? 'Kierunek' }}
+                                    {{ selected.recruitment.major?.name ?? $t('summary.majors.fallbackName') }}
                                 </p>
 
                                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -346,7 +348,7 @@ onMounted(async () => {
 
                         <div class="mt-4 border-t border-gray-200 pt-3 dark:border-gray-600">
                             <p class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Języki obce:
+                                {{ $t('summary.majors.languages') }}
                             </p>
 
                             <div
@@ -363,7 +365,7 @@ onMounted(async () => {
                             </div>
 
                             <p v-else class="text-sm text-gray-500 dark:text-gray-400">
-                                Brak wybranych języków.
+                                {{ $t('summary.majors.noLanguages') }}
                             </p>
                         </div>
                     </div>
@@ -371,68 +373,80 @@ onMounted(async () => {
                     <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-600 dark:bg-gray-700/50">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <span class="font-semibold text-gray-800 dark:text-gray-200">
-                                Łączna opłata rekrutacyjna
+                                {{ $t('summary.majors.totalFee') }}
                             </span>
+
                             <span class="text-xl font-bold text-gray-900 dark:text-white">
                                 {{ formatPrice(totalPrice) }}
                             </span>
                         </div>
 
                         <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                            Sposób naliczania opłaty zależy od konfiguracji rekrutacji.
+                            {{ $t('summary.majors.feeDescription') }}
                         </p>
                     </div>
                 </div>
 
                 <p v-else class="text-gray-500 dark:text-gray-400">
-                    Nie wybrano żadnych kierunków.
+                    {{ $t('summary.majors.noMajors') }}
                 </p>
             </section>
-
             <!-- Wykształcenie -->
             <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <h2 class="mb-5 text-xl font-semibold text-gray-900 dark:text-white">
-                    Wykształcenie
+                    {{ $t('summary.education.title') }}
                 </h2>
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Szkoła</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            {{ $t('summary.education.school') }}
+                        </p>
                         <p class="mt-1 font-medium text-gray-900 dark:text-gray-100">
                             {{ schoolName }}
                         </p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Rodzaj matury</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            {{ $t('summary.education.maturityType') }}
+                        </p>
                         <p class="mt-1 font-medium text-gray-900 dark:text-gray-100">
                             {{ formatMaturityType(schoolData.maturityType) }}
                         </p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Kraj</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            {{ $t('summary.education.country') }}
+                        </p>
                         <p class="mt-1 font-medium text-gray-900 dark:text-gray-100">
                             {{ schoolData.country || '—' }}
                         </p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Numer dokumentu</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            {{ $t('summary.education.documentNumber') }}
+                        </p>
                         <p class="mt-1 font-medium text-gray-900 dark:text-gray-100">
                             {{ schoolData.docNumber || '—' }}
                         </p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Rok wydania</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            {{ $t('summary.education.issueYear') }}
+                        </p>
                         <p class="mt-1 font-medium text-gray-900 dark:text-gray-100">
                             {{ schoolData.docYear || '—' }}
                         </p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Wystawca dokumentu</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            {{ $t('summary.education.issuer') }}
+                        </p>
                         <p class="mt-1 font-medium text-gray-900 dark:text-gray-100">
                             {{ schoolData.docIssuer || '—' }}
                         </p>
@@ -443,11 +457,11 @@ onMounted(async () => {
             <!-- Zdjęcie legitymacyjne -->
             <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <h2 class="mb-5 text-xl font-semibold text-gray-900 dark:text-white">
-                    Zdjęcie legitymacyjne
+                    {{ $t('summary.photo.title') }}
                 </h2>
 
                 <p v-if="isLoadingDocuments" class="text-gray-500 dark:text-gray-400">
-                    Pobieranie zdjęcia...
+                    {{ $t('summary.photo.loading') }}
                 </p>
 
                 <div v-else-if="photoDocument" class="flex flex-wrap items-center gap-5">
@@ -461,7 +475,7 @@ onMounted(async () => {
                         <img
                             v-if="photoDocument.thumbnailUrl"
                             :src="photoDocument.thumbnailUrl"
-                            alt="Zdjęcie legitymacyjne kandydata"
+                            :alt="$t('summary.photo.alt')"
                             class="h-40 w-32 rounded-lg border border-gray-200 bg-gray-50 object-cover shadow-sm dark:border-gray-600"
                         />
 
@@ -469,17 +483,17 @@ onMounted(async () => {
                             v-else
                             class="flex h-40 w-32 items-center justify-center rounded-lg bg-gray-100 text-sm text-gray-500 dark:bg-gray-700 dark:text-gray-300"
                         >
-                            Brak podglądu
+                            {{ $t('summary.photo.noPreview') }}
                         </div>
                     </a>
 
                     <div v-else class="flex h-40 w-32 items-center justify-center rounded-lg bg-gray-100 text-sm text-gray-500 dark:bg-gray-700 dark:text-gray-300">
-                        Brak podglądu
+                        {{ $t('summary.photo.noPreview') }}
                     </div>
 
                     <div class="flex flex-col gap-3">
                         <p class="font-medium text-gray-900 dark:text-gray-100">
-                            Zdjęcie zostało przesłane.
+                            {{ $t('summary.photo.uploaded') }}
                         </p>
 
                         <a
@@ -489,24 +503,24 @@ onMounted(async () => {
                             rel="noopener noreferrer"
                             class="text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
                         >
-                            Otwórz zdjęcie
+                            {{ $t('summary.photo.open') }}
                         </a>
                     </div>
                 </div>
 
                 <p v-else class="text-gray-500 dark:text-gray-400">
-                    Nie dodano jeszcze zdjęcia legitymacyjnego.
+                    {{ $t('summary.photo.notUploaded') }}
                 </p>
             </section>
 
             <!-- Dokumenty -->
             <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <h2 class="mb-5 text-xl font-semibold text-gray-900 dark:text-white">
-                    Załączone dokumenty
+                    {{ $t('summary.documents.title') }}
                 </h2>
 
                 <p v-if="isLoadingDocuments" class="text-gray-500 dark:text-gray-400">
-                    Pobieranie dokumentów...
+                    {{ $t('summary.documents.loading') }}
                 </p>
 
                 <p v-else-if="documentsError" class="text-sm text-red-600 dark:text-red-400">
@@ -514,7 +528,7 @@ onMounted(async () => {
                 </p>
 
                 <p v-else-if="!attachmentDocuments.length" class="text-gray-500 dark:text-gray-400">
-                    Nie dodano jeszcze załączników.
+                    {{ $t('summary.documents.notUploaded') }}
                 </p>
 
                 <div v-else class="grid gap-4 sm:grid-cols-2">
@@ -541,7 +555,7 @@ onMounted(async () => {
                                 v-else
                                 class="flex h-20 w-20 items-center justify-center rounded-lg bg-gray-200 text-sm font-semibold text-gray-700 dark:bg-gray-600 dark:text-gray-100"
                             >
-                                {{ document.name.toLowerCase().endsWith('.pdf') ? 'PDF' : 'Plik' }}
+                                {{ document.name.toLowerCase().endsWith('.pdf') ? $t('summary.documents.pdf') : $t('summary.documents.file') }}
                             </div>
                         </a>
 
@@ -549,7 +563,7 @@ onMounted(async () => {
                             v-else
                             class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-100"
                         >
-                            Plik
+                            {{ $t('summary.documents.file') }}
                         </div>
 
                         <div class="min-w-0 flex-1">
@@ -568,7 +582,7 @@ onMounted(async () => {
                                 rel="noopener noreferrer"
                                 class="mt-2 inline-block text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
                             >
-                                Otwórz dokument
+                                {{ $t('summary.documents.open') }}
                             </a>
                         </div>
                     </div>
@@ -587,7 +601,7 @@ onMounted(async () => {
                 class="rounded-lg border border-gray-300 bg-white px-6 py-3 font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
                 @click="goBack"
             >
-                Wstecz
+                {{ $t('summary.navigation.back') }}
             </button>
         </div>
     </div>

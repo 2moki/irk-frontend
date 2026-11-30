@@ -8,7 +8,7 @@ import MajorPrioritySidebar from '@/components/application/MajorPrioritySidebar.
     <div class="mx-auto space-y-12">
         <ApplicationHeader
             :current-step="1"
-            :steps="10"
+            :steps="6"
             :title="$t('study_programs.title')"
             :subtitle="$t('study_programs.subtitle')"
         />

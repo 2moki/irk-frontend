@@ -68,8 +68,11 @@
     },
     "gender": {
         "male": "Male",
-        "female": "Female",
-        "not_specified": "Prefer not to say"
+        "female": "Female"
+    },
+    "sidebar": {
+        "dashboard": "Dashboard",
+        "majors": "Study Programs"
     },
     "greeting": {
         "welcomeBack": "Welcome back",
@@ -205,5 +208,192 @@
         "success": "Success",
         "proceeding": "Proceeding to the next step...",
         "major_without_foreign_langs": "This major doesn't offer any foreign languages to choose from."
+    },
+    "education": {
+        "title": "Education",
+        "subtitle": "School and certificate selection",
+        "schoolSectionTitle": "Secondary School",
+        "searchSchool": "Search for a secondary school",
+        "schoolPlaceholder": "Enter school name or city...",
+        "customSchoolPlaceholder": "Enter the full name of your school",
+        "schoolNotListed": "My school is not listed",
+        "schoolRequired": "Selecting a school from the list is required.",
+        "customSchoolRequired": "Enter the full name of your school (at least 3 characters).",
+
+        "documentTypeSectionTitle": "Certificate Type",
+        "maturityTypeLabel": "Type of Matura certificate",
+        "maturityPlaceholder": "Select the type of Matura certificate...",
+        "maturityOptions": {
+            "placeholder": "Select the type of Matura certificate...",
+            "newMatura": "New Matura (since 2005)",
+            "oldMaturaPre1991": "Old Matura (before 1991)",
+            "oldMaturaPost1991": "Old Matura (1992–2004)",
+            "internationalBaccalaureate": "International Baccalaureate (IB)",
+            "europeanBaccalaureate": "European Baccalaureate (EB)",
+            "foreign": "Foreign certificate"
+        },
+
+        "countryLabel": "Country of issue",
+        "countryPlaceholder": "Enter or select a country, e.g. Germany",
+        "poland": "Poland",
+        "countryRequired": "Selecting a country is required.",
+
+        "certificateDetailsTitle": "Certificate Details",
+        "documentNumber": "Document Number",
+        "documentNumberPlaceholder": "e.g. ABC 123456",
+        "documentNumberInvalid": "Enter a valid document number.",
+        "issueYear": "Year of Issue",
+        "issueYearPlaceholder": "2026",
+        "yearRequired": "This field is required.",
+        "yearInvalid": "Enter a valid year (4 digits).",
+        "issuingAuthority": "Issuing Authority",
+        "issuingAuthorityPlaceholder": "e.g. Regional Examination Board in Poznań",
+        "issuingAuthorityRequired": "Enter the issuing authority.",
+
+        "documentInfo": "Please enter the information exactly as it appears on the original certificate. Incorrect information may result in your application being rejected during the verification of paper documents.",
+
+        "oldMaturaSubjectsTitle": "Matura Subjects and Grades",
+        "oldMaturaSubjectsDescription": "Enter the subjects and grades obtained in your Matura examination.",
+        "subject": "Subject",
+        "subjectPlaceholder": "e.g. Polish Language",
+        "grade": "Grade",
+        "gradePlaceholder": "e.g. 4",
+        "addSubject": "Add subject",
+        "removeSubject": "Remove subject",
+        "subjectsRequired": "Add at least one subject and its grade.",
+        "subjectsIncomplete": "Complete the subject name and grade for each entry.",
+
+        "validation": {
+            "maturityTypeRequired": "Selecting the type of Matura certificate is required."
+        },
+
+        "notifications": {
+            "searchErrorTitle": "Search error",
+            "schoolsFetchError": "Failed to retrieve schools from the API.",
+            "formErrorsTitle": "Form errors",
+            "correctHighlightedFields": "Please correct the highlighted fields.",
+            "successTitle": "Success",
+            "savedSuccessfully": "Your education details have been saved.",
+            "proceeding": "Proceeding to the next step..."
+        }
+    },
+    "photo": {
+        "title": "ID Card Photo",
+        "subtitle": "Candidate Photograph",
+        "sectionTitle": "Candidate Photograph",
+        "description": "Upload a recent photograph that meets the requirements for an ID card or passport photo (JPG or PNG format, maximum file size: 2 MB).",
+        "selectFile": "Click here to select a file from your device",
+        "fileRequirements": "JPG, PNG up to 2 MB",
+        "previewAlt": "ID card photo preview",
+        "removePhoto": "Remove and select another photo",
+        "uploading": "Uploading...",
+        "errors": {
+            "invalidFormat": "Allowed formats are JPG and PNG.",
+            "fileTooLarge": "The photo is too large. The maximum file size is 2 MB.",
+            "fileRequired": "Please select a photo before proceeding.",
+            "uploadError": "An error occurred while uploading the photo."
+        }
+    },
+    "documents": {
+        "title": "Document Scans",
+        "subtitle": "Required Documents",
+        "sectionTitle": "Required Documents",
+        "description": "Please upload clear scans or photos of documents confirming your education (e.g. secondary school leaving certificate). Accepted formats: JPG, PNG. Maximum file size: 5 MB per file.",
+        "selectFiles": "Click here to select files from your device",
+        "fileRequirements": "You can select multiple files at once (JPG, PNG up to 5 MB)",
+        "selectedFiles": "Selected files",
+        "removeFile": "Remove file",
+        "documentTypeLabel": "Document type:",
+        "documentTypePlaceholder": "Select document type",
+        "uploading": "Uploading...",
+        "uploadRequired": "Please upload at least one document before proceeding.",
+        "documentTypeRequired": "Please select a document type for each uploaded file.",
+        "invalidFormat": "File \"{name}\" has an invalid format. Only JPG and PNG are accepted.",
+        "fileTooLarge": "File \"{name}\" exceeds the maximum file size of 5 MB.",
+        "uploadError": "An error occurred while uploading the documents.",
+        "types": {
+            "matura": "Secondary school leaving certificate",
+            "matura_annex": "Matura examination annex",
+            "identity_card": "Identity card",
+            "olympiad_certificate": "Olympiad certificate",
+            "passport": "Passport",
+            "certificate": "Certificate",
+            "diploma": "Diploma",
+            "disability_certificate": "Disability certificate",
+            "other": "Other document"
+        }
+    },
+    "summary": {
+        "title": "Application Summary",
+        "subtitle": "Please review your information before proceeding to the next stage of recruitment.",
+        "candidate": {
+            "title": "Candidate Information",
+            "firstName": "First Name",
+            "middleName": "Middle Name",
+            "lastName": "Last Name",
+            "email": "Email",
+            "fetchError": "Failed to retrieve candidate information."
+        },
+        "majors": {
+            "title": "Selected Study Programs",
+            "fallbackName": "Study Program",
+            "languages": "Foreign Languages:",
+            "noLanguages": "No languages selected.",
+            "noMajors": "No study programs have been selected.",
+            "totalFee": "Total Recruitment Fee",
+            "feeDescription": "The fee calculation method depends on the recruitment settings."
+        },
+        "education": {
+            "title": "Education",
+            "school": "School",
+            "maturityType": "Matura Exam Type",
+            "country": "Country",
+            "documentNumber": "Document Number",
+            "issueYear": "Year of Issue",
+            "issuer": "Issuing Authority",
+            "maturityTypes": {
+                "new_matura": "New Matura",
+                "old_matura_pre_1991": "Old Matura (before 1991)",
+                "old_matura_post_1991": "Old Matura (after 1991)",
+                "international_baccalaureate": "International Baccalaureate",
+                "european_baccalaureate": "European Baccalaureate",
+                "foreign": "Foreign Secondary School Leaving Certificate"
+            }
+        },
+        "photo": {
+            "title": "Student ID Photo",
+            "loading": "Loading photo...",
+            "alt": "Candidate's student ID photo",
+            "noPreview": "No preview available",
+            "uploaded": "The photo has been uploaded.",
+            "open": "Open photo",
+            "notUploaded": "No student ID photo has been uploaded yet."
+        },
+        "documents": {
+            "title": "Uploaded Documents",
+            "loading": "Loading documents...",
+            "fetchError": "Failed to retrieve the list of documents.",
+            "notUploaded": "No attachments have been uploaded yet.",
+            "file": "File",
+            "pdf": "PDF",
+            "open": "Open document",
+            "deleteConfirm": "Are you sure you want to delete this document? This action cannot be undone.",
+            "deleteError": "Failed to delete the document. Please try again.",
+            "types": {
+                "matura": "Secondary School Leaving Certificate",
+                "matura_annex": "Matura Examination Annex",
+                "identity_card": "Identity Card",
+                "olympiad_certificate": "Olympiad Certificate",
+                "passport": "Passport",
+                "certificate": "Certificate",
+                "diploma": "Diploma",
+                "disability_certificate": "Disability Certificate",
+                "other": "Other Document",
+                "photo": "Student ID Photo"
+            }
+        },
+        "navigation": {
+            "back": "Back"
+        }
     }
 }

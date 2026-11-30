@@ -4,8 +4,11 @@ import { useRouter } from 'vue-router';
 import api from '@/plugins/axios';
 import ApplicationHeader from '@/components/application/ApplicationHeader.vue';
 import Button from 'primevue/button';
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 const router = useRouter();
+const { t } = useI18n();
 
 const fileInput = ref<HTMLInputElement | null>(null);
 
@@ -30,17 +33,17 @@ interface UploadedFile {
     type: DocumentTypeValue | '';
 }
 
-const DOCUMENT_TYPES: DocumentTypeOption[] = [
-    { value: 'matura', label: 'Świadectwo dojrzałości (matura)' },
-    { value: 'matura_annex', label: 'Aneks do matury' },
-    { value: 'identity_card', label: 'Dowód osobisty' },
-    { value: 'olympiad_certificate', label: 'Zaświadczenie o olimpiadzie' },
-    { value: 'passport', label: 'Paszport' },
-    { value: 'certificate', label: 'Zaświadczenie' },
-    { value: 'diploma', label: 'Dyplom' },
-    { value: 'disability_certificate', label: 'Orzeczenie o niepełnosprawności' },
-    { value: 'other', label: 'Inny dokument' },
-];
+const DOCUMENT_TYPES = computed<DocumentTypeOption[]>(() => [
+    { value: 'matura', label: t('documents.types.matura') },
+    { value: 'matura_annex', label: t('documents.types.matura_annex') },
+    { value: 'identity_card', label: t('documents.types.identity_card') },
+    { value: 'olympiad_certificate', label: t('documents.types.olympiad_certificate') },
+    { value: 'passport', label: t('documents.types.passport') },
+    { value: 'certificate', label: t('documents.types.certificate') },
+    { value: 'diploma', label: t('documents.types.diploma') },
+    { value: 'disability_certificate', label: t('documents.types.disability_certificate') },
+    { value: 'other', label: t('documents.types.other') },
+]);
 
 const uploadedFiles = ref<UploadedFile[]>([]);
 const isUploading = ref(false);
@@ -67,13 +70,13 @@ const handleFileChange = (event: Event) => {
         const file = files[i];
 
         if (!ALLOWED_TYPES.includes(file.type)) {
-            errorMessage.value = `Plik "${file.name}" ma niepoprawny format. Akceptujemy tylko JPG, PNG.`;
+            errorMessage.value = t('documents.invalidFormat', { name: file.name });
             target.value = '';
             return;
         }
 
         if (file.size > MAX_FILE_SIZE) {
-            errorMessage.value = `Plik "${file.name}" przekracza maksymalny rozmiar 5MB.`;
+            errorMessage.value = t('documents.fileTooLarge', { name: file.name });
             target.value = '';
             return;
         }
@@ -117,14 +120,14 @@ const formatSize = (bytes: number): string => {
 
 const submitDocuments = async () => {
     if (uploadedFiles.value.length === 0) {
-        errorMessage.value = 'Wgraj przynajmniej jeden dokument przed przejściem dalej.';
+        errorMessage.value = t('documents.uploadRequired');
         return;
     }
 
     const missingType = uploadedFiles.value.some((item) => !item.type);
 
     if (missingType) {
-        errorMessage.value = 'Wybierz typ dokumentu dla każdego dodanego pliku.';
+        errorMessage.value = t('documents.documentTypeRequired');
         return;
     }
 
@@ -144,8 +147,7 @@ const submitDocuments = async () => {
         await router.push('/application/summary');
     } catch (error: any) {
         errorMessage.value =
-            error.response?.data?.message ||
-            'Błąd podczas przesyłania dokumentów.';
+            error.response?.data?.message || t('documents.uploadError');
     } finally {
         isUploading.value = false;
     }
@@ -154,7 +156,12 @@ const submitDocuments = async () => {
 
 <template>
     <div class="mx-auto w-full max-w-5xl text-slate-800 transition-colors duration-200 dark:text-slate-100">
-        <ApplicationHeader :current-step="5" :steps="6" title="Skany dokumentów" subtitle="Wymagane dokumenty" />
+        <ApplicationHeader
+            :current-step="5"
+            :steps="6"
+            :title="$t('documents.title')"
+            :subtitle="$t('documents.subtitle')"
+        />
 
         <div class="mt-8 space-y-6">
             <div
@@ -179,11 +186,9 @@ const submitDocuments = async () => {
                     </div>
 
                     <div class="w-full flex-1">
-                        <h3 class="text-lg font-semibold text-slate-800">Wymagane dokumenty</h3>
+                        <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100">{{ $t('documents.sectionTitle') }}</h3>
                         <p class="mt-1 mb-6 text-sm text-gray-500">
-                            Proszę przesłać czytelne skany lub zdjęcia dokumentów potwierdzających wykształcenie (np.
-                            świadectwo dojrzałości). Akceptowane formaty:JPG, PNG. Maksymalny rozmiar jednego
-                            pliku: 5MB.
+                            {{ $t('documents.description') }}
                         </p>
 
                         <input
@@ -201,17 +206,17 @@ const submitDocuments = async () => {
                         >
                             <span class="mb-3 block text-4xl">📁</span>
                             <span class="text-sm font-medium text-blue-600 hover:text-blue-700">
-                                Kliknij tutaj, aby wybrać pliki z dysku
+                                {{ $t('documents.fileRequirements') }}
                             </span>
                             <span class="mt-1 block text-xs text-gray-400"
-                                >Możesz wybrać kilka plików jednocześnie (PDF, JPG, PNG do 5MB)</span
+                                >{{ $t('documents.selectFiles') }}</span
                             >
                         </div>
 
                        
                         <div v-if="uploadedFiles.length > 0" class="space-y-3">
                             <h4 class="mb-2 text-xs font-bold tracking-wider text-gray-400 uppercase">
-                                Lista wybranych plików ({{ uploadedFiles.length }}):
+                                {{ $t('documents.selectedFiles') }} ({{ uploadedFiles.length }}):
                             </h4>
 
                             <div
@@ -240,7 +245,7 @@ const submitDocuments = async () => {
                                         type="button"
                                         @click="removeFile(index)"
                                         class="shrink-0 rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-red-500 dark:hover:bg-slate-600"
-                                        title="Usuń plik"
+                                        :title="$t('documents.removeFile')"
                                     >
                                         <svg
                                             xmlns="http://www.w3.org/2000/svg"
@@ -264,7 +269,7 @@ const submitDocuments = async () => {
                                         :for="`document-type-${index}`"
                                         class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-200"
                                     >
-                                        Typ dokumentu:
+                                        {{ $t('documents.documentTypeLabel') }}
                                     </label>
 
                                     <select
@@ -273,7 +278,7 @@ const submitDocuments = async () => {
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-slate-500 dark:bg-slate-800 dark:text-gray-100"
                                     >
                                         <option value="" disabled>
-                                            Wybierz typ dokumentu
+                                            {{ $t('documents.documentTypePlaceholder') }}
                                         </option>
 
                                         <option

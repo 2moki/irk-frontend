@@ -5,8 +5,10 @@ import { useRouter } from 'vue-router';
 import { axiosInstance } from '@/services/api/axiosInstance';
 import ApplicationHeader from '@/components/application/ApplicationHeader.vue';
 import Button from 'primevue/button';
+import { useI18n } from 'vue-i18n';
 
 const router = useRouter();
+const { t } = useI18n();
 
 const fileInput = ref<HTMLInputElement | null>(null);
 const selectedFile = ref<File | null>(null);
@@ -38,13 +40,13 @@ const handleFileChange = (event: Event) => {
     if (!file) return;
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-        errorMessage.value = 'Dozwolone formaty to JPG i PNG.';
+        errorMessage.value = t('photo.errors.invalidFormat');
         target.value = '';
         return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
-        errorMessage.value = 'Zdjęcie jest za duże. Maksymalny rozmiar pliku to 2MB.';
+        errorMessage.value = t('photo.errors.fileTooLarge');
         target.value = '';
         return;
     }
@@ -70,7 +72,7 @@ const removePhoto = () => {
 
 const submitPhoto = async () => {
     if (!selectedFile.value) {
-        errorMessage.value = 'Wybierz zdjęcie przed przejściem dalej.';
+        errorMessage.value = t('photo.errors.fileRequired');
         return;
     }
 
@@ -100,7 +102,7 @@ const submitPhoto = async () => {
             }
         ).response?.data?.message;
 
-        errorMessage.value = responseMessage || 'Błąd podczas przesyłania zdjęcia.';
+        errorMessage.value = responseMessage || t('photo.errors.uploadError');
     } finally {
         isUploading.value = false;
     }
@@ -112,10 +114,9 @@ const submitPhoto = async () => {
         <ApplicationHeader
             :current-step="4"
             :steps="6"
-            title="Zdjęcie do legitymacji"
-            subtitle="Fotografia kandydata"
+            :title="$t('photo.title')"
+            :subtitle="$t('photo.subtitle')"
         />
-
         <div class="mt-8 space-y-6">
             <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
                 <div class="flex items-start gap-4">
@@ -144,12 +145,11 @@ const submitPhoto = async () => {
 
                     <div class="w-full flex-1">
                         <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100">
-                            Fotografia kandydata
+                            {{ $t('photo.sectionTitle') }}
                         </h3>
 
                         <p class="mt-1 mb-6 text-sm text-gray-500 dark:text-slate-400">
-                            Wgraj aktualne zdjęcie spełniające wymagania zdjęcia do dowodu osobistego lub paszportu
-                            (format JPG lub PNG, maksymalny rozmiar pliku to 2MB).
+                            {{ $t('photo.description') }}
                         </p>
 
                         <input
@@ -168,10 +168,10 @@ const submitPhoto = async () => {
                             >
                                 <span class="mb-3 block text-4xl">📷</span>
                                 <span class="text-sm font-medium text-blue-600 hover:text-blue-700">
-                                    Kliknij tutaj, aby wybrać plik z dysku
+                                    {{ $t('photo.selectFile') }}
                                 </span>
                                 <span class="mt-1 block text-xs text-gray-400">
-                                    JPG, PNG do 2MB
+                                    {{ $t('photo.fileRequirements') }}
                                 </span>
                             </div>
 
@@ -182,7 +182,7 @@ const submitPhoto = async () => {
                                 <div class="h-52 w-40 overflow-hidden rounded-lg border border-gray-300 bg-white shadow-md">
                                     <img
                                         :src="previewUrl"
-                                        alt="Podgląd zdjęcia legitymacyjnego"
+                                        :alt="$t('photo.previewAlt')"
                                         class="h-full w-full object-cover"
                                     />
                                 </div>
@@ -192,7 +192,7 @@ const submitPhoto = async () => {
                                     class="mt-4 flex items-center gap-1 text-xs font-semibold text-red-500 hover:text-red-700"
                                     @click="removePhoto"
                                 >
-                                    ❌ Usuń i wybierz inne zdjęcie
+                                    ❌ {{ $t('photo.removePhoto') }}
                                 </button>
                             </div>
                         </div>

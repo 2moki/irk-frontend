@@ -69,8 +69,11 @@
     },
     "gender": {
         "male": "Mężczyzna",
-        "female": "Kobieta",
-        "not_specified": "Nie chcę podawać"
+        "female": "Kobieta"
+    },
+    "sidebar": {
+        "dashboard": "Panel główny",
+        "majors": "Kierunki"
     },
     "greeting": {
         "welcomeBack": "Witaj ponownie",
@@ -206,5 +209,190 @@
         "success": "Sukces",
         "proceeding": "Przechodzenie do kolejnego kroku...",
         "major_without_foreign_langs": "Ten kierunek nie oferuje żadnych języków obcych do wyboru."
+    },
+    "education": {
+        "title": "Wykształcenie",
+        "subtitle": "Wybór szkoły i rodzaju świadectwa",
+        "schoolSectionTitle": "Szkoła średnia",
+        "searchSchool": "Wyszukaj szkołę średnią",
+        "schoolPlaceholder": "Wpisz nazwę szkoły lub miejscowość...",
+        "customSchoolPlaceholder": "Wpisz pełną nazwę swojej szkoły",
+        "schoolNotListed": "Mojej szkoły nie ma na liście",
+        "schoolRequired": "Wybór szkoły z listy jest wymagany.",
+        "customSchoolRequired": "Wpisz pełną nazwę swojej szkoły (minimum 3 znaki).",
+        "documentTypeSectionTitle": "Rodzaj świadectwa",
+        "maturityTypeLabel": "Rodzaj matury",
+        "maturityPlaceholder": "Wybierz rodzaj matury...",
+        "maturityOptions": {
+            "placeholder": "Wybierz rodzaj matury...",
+            "newMatura": "Nowa Matura (od 2005 r.)",
+            "oldMaturaPre1991": "Stara Matura (przed 1991 r.)",
+            "oldMaturaPost1991": "Stara Matura (1992–2004)",
+            "internationalBaccalaureate": "Matura Międzynarodowa (IB)",
+            "europeanBaccalaureate": "Matura Europejska (EB)",
+            "foreign": "Świadectwo zagraniczne"
+        },
+        "countryLabel": "Kraj wydania",
+        "countryPlaceholder": "Wpisz lub wybierz kraj, np. Niemcy",
+        "poland": "Polska",
+        "countryRequired": "Wybór kraju jest wymagany.",
+        "certificateDetailsTitle": "Szczegóły świadectwa",
+        "documentNumber": "Numer dokumentu",
+        "documentNumberPlaceholder": "np. ABC 123456",
+        "documentNumberInvalid": "Wprowadź prawidłowy numer dokumentu.",
+        "issueYear": "Rok wydania",
+        "issueYearPlaceholder": "2026",
+        "yearRequired": "To pole jest wymagane.",
+        "yearInvalid": "Wprowadź prawidłowy rok (4 cyfry).",
+        "issuingAuthority": "Organ wydający",
+        "issuingAuthorityPlaceholder": "np. Okręgowa Komisja Egzaminacyjna w Poznaniu",
+        "issuingAuthorityRequired": "Wprowadź nazwę organu wydającego.",
+        "documentInfo": "Wprowadź informacje dokładnie tak, jak widnieją na oryginalnym świadectwie. Nieprawidłowe dane mogą skutkować odrzuceniem zgłoszenia podczas weryfikacji dokumentów papierowych.",
+        "oldMaturaSubjectsTitle": "Przedmioty i oceny z matury",
+        "oldMaturaSubjectsDescription": "Wprowadź przedmioty i uzyskane z nich oceny na egzaminie maturalnym.",
+        "subject": "Przedmiot",
+        "subjectPlaceholder": "np. Język polski",
+        "grade": "Ocena",
+        "gradePlaceholder": "np. 4",
+        "addSubject": "Dodaj przedmiot",
+        "removeSubject": "Usuń przedmiot",
+        "subjectsRequired": "Dodaj co najmniej jeden przedmiot i jego ocenę.",
+        "subjectsIncomplete": "Uzupełnij nazwę przedmiotu i ocenę dla każdego wpisu.",
+        "validation": {
+            "maturityTypeRequired": "Wybór rodzaju matury jest wymagany."
+        },
+        "notifications": {
+            "searchErrorTitle": "Błąd wyszukiwania",
+            "schoolsFetchError": "Nie udało się pobrać szkół z API.",
+            "formErrorsTitle": "Błędy formularza",
+            "correctHighlightedFields": "Popraw zaznaczone pola.",
+            "successTitle": "Sukces",
+            "savedSuccessfully": "Dane dotyczące wykształcenia zostały zapisane.",
+            "proceeding": "Przechodzenie do kolejnego kroku..."
+        }
+    },
+    "photo": {
+        "title": "Zdjęcie do legitymacji",
+        "subtitle": "Fotografia kandydata",
+        "sectionTitle": "Fotografia kandydata",
+        "description": "Wgraj aktualne zdjęcie spełniające wymagania zdjęcia do dowodu osobistego lub paszportu (format JPG lub PNG, maksymalny rozmiar pliku to 2 MB).",
+        "selectFile": "Kliknij tutaj, aby wybrać plik z dysku",
+        "fileRequirements": "JPG, PNG do 2 MB",
+        "previewAlt": "Podgląd zdjęcia legitymacyjnego",
+        "removePhoto": "Usuń i wybierz inne zdjęcie",
+        "uploading": "Przesyłanie...",
+        "errors": {
+            "invalidFormat": "Dozwolone formaty to JPG i PNG.",
+            "fileTooLarge": "Zdjęcie jest za duże. Maksymalny rozmiar pliku to 2 MB.",
+            "fileRequired": "Wybierz zdjęcie przed przejściem dalej.",
+            "uploadError": "Błąd podczas przesyłania zdjęcia."
+        }
+    },
+    "documents": {
+        "title": "Skany dokumentów",
+        "subtitle": "Wymagane dokumenty",
+        "sectionTitle": "Wymagane dokumenty",
+        "description": "Prześlij czytelne skany lub zdjęcia dokumentów potwierdzających Twoje wykształcenie (np. świadectwa dojrzałości). Akceptowane formaty: JPG, PNG. Maksymalny rozmiar jednego pliku: 5 MB.",
+        "selectFiles": "Kliknij tutaj, aby wybrać pliki z dysku",
+        "fileRequirements": "Możesz wybrać kilka plików jednocześnie (JPG, PNG do 5 MB)",
+        "selectedFiles": "Wybrane pliki",
+        "removeFile": "Usuń plik",
+        "documentTypeLabel": "Typ dokumentu:",
+        "documentTypePlaceholder": "Wybierz typ dokumentu",
+        "uploading": "Przesyłanie...",
+        "uploadRequired": "Prześlij co najmniej jeden dokument przed przejściem dalej.",
+        "documentTypeRequired": "Wybierz typ dokumentu dla każdego przesłanego pliku.",
+        "invalidFormat": "Plik \"{name}\" ma nieprawidłowy format. Dozwolone formaty to JPG i PNG.",
+        "fileTooLarge": "Plik \"{name}\" przekracza maksymalny rozmiar 5 MB.",
+        "uploadError": "Wystąpił błąd podczas przesyłania dokumentów.",
+        "types": {
+            "matura": "Świadectwo dojrzałości",
+            "matura_annex": "Aneks do świadectwa dojrzałości",
+            "identity_card": "Dowód osobisty",
+            "olympiad_certificate": "Zaświadczenie o uzyskaniu tytułu laureata lub finalisty olimpiady",
+            "passport": "Paszport",
+            "certificate": "Zaświadczenie",
+            "diploma": "Dyplom",
+            "disability_certificate": "Orzeczenie o niepełnosprawności",
+            "other": "Inny dokument"
+        }
+    },
+    "summary": {
+        "title": "Podsumowanie aplikacji",
+        "subtitle": "Sprawdź poprawność danych przed dalszym etapem rekrutacji.",
+
+        "candidate": {
+            "title": "Dane kandydata",
+            "firstName": "Imię",
+            "middleName": "Drugie imię",
+            "lastName": "Nazwisko",
+            "email": "E-mail",
+            "fetchError": "Nie udało się pobrać danych kandydata."
+        },
+
+        "majors": {
+            "title": "Wybrane kierunki studiów",
+            "fallbackName": "Kierunek",
+            "languages": "Języki obce:",
+            "noLanguages": "Brak wybranych języków.",
+            "noMajors": "Nie wybrano żadnych kierunków.",
+            "totalFee": "Łączna opłata rekrutacyjna",
+            "feeDescription": "Sposób naliczania opłaty zależy od konfiguracji rekrutacji."
+        },
+
+        "education": {
+            "title": "Wykształcenie",
+            "school": "Szkoła",
+            "maturityType": "Rodzaj matury",
+            "country": "Kraj",
+            "documentNumber": "Numer dokumentu",
+            "issueYear": "Rok wydania",
+            "issuer": "Wystawca dokumentu",
+            "maturityTypes": {
+                "new_matura": "Nowa matura",
+                "old_matura_pre_1991": "Stara matura (przed 1991 r.)",
+                "old_matura_post_1991": "Stara matura (po 1991 r.)",
+                "international_baccalaureate": "International Baccalaureate",
+                "european_baccalaureate": "European Baccalaureate",
+                "foreign": "Matura zagraniczna"
+            }
+        },
+
+        "photo": {
+            "title": "Zdjęcie legitymacyjne",
+            "loading": "Pobieranie zdjęcia...",
+            "alt": "Zdjęcie legitymacyjne kandydata",
+            "noPreview": "Brak podglądu",
+            "uploaded": "Zdjęcie zostało przesłane.",
+            "open": "Otwórz zdjęcie",
+            "notUploaded": "Nie dodano jeszcze zdjęcia legitymacyjnego."
+        },
+
+        "documents": {
+            "title": "Załączone dokumenty",
+            "loading": "Pobieranie dokumentów...",
+            "fetchError": "Nie udało się pobrać listy dokumentów.",
+            "notUploaded": "Nie dodano jeszcze załączników.",
+            "file": "Plik",
+            "pdf": "PDF",
+            "open": "Otwórz dokument",
+            "deleteConfirm": "Czy na pewno chcesz usunąć ten dokument? Tej operacji nie można cofnąć.",
+            "deleteError": "Nie udało się usunąć dokumentu. Spróbuj ponownie.",
+            "types": {
+                "matura": "Świadectwo dojrzałości (matura)",
+                "matura_annex": "Aneks do matury",
+                "identity_card": "Dowód osobisty",
+                "olympiad_certificate": "Zaświadczenie o olimpiadzie",
+                "passport": "Paszport",
+                "certificate": "Zaświadczenie",
+                "diploma": "Dyplom",
+                "disability_certificate": "Orzeczenie o niepełnosprawności",
+                "other": "Inny dokument",
+                "photo": "Zdjęcie legitymacyjne"
+            }
+        },
+        "navigation": {
+            "back": "Wstecz"
+        }
     }
 }
